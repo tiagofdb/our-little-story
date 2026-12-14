@@ -1,0 +1,85 @@
+{
+  "_help": "TODO O TEXTO É PROVISÓRIO: substitui-o. Uma linha é um texto entre aspas. Começa uma linha com 'Tiago:' ou 'Lara:' e essa personagem fala num balão; qualquer outra linha (até 'Lisboa: ...') é narração. Usa \\n para mudar de linha. Podes acrescentar, apagar ou trocar a ordem das linhas à vontade (mantém as vírgulas entre elas): o texto longo é dividido em páginas automaticamente. Depois de editar, corre: python3 tools/check_project.py   'label' = o texto pequeno que aparece ao passar o rato. 'lines' = o que acontece quando se clica no objeto. Objetos sem 'lines' não fazem nada. Não mudes o nome das chaves.",
+
+  "ui": {
+    "title": "A Nossa Pequena História", "subtitle": "Uma história sobre nós.", "start": "Começar", "paused": "Em pausa",
+    "resume": "Continuar", "soundOn": "Som: ligado", "soundOff": "Som: desligado", "restart": "Recomeçar", "again": "Jogar outra vez",
+    "rotate": "Roda o telemóvel para veres maior ↻",
+    "music": "Música", "ambient": "Ambiente", "loading": "A carregar…"
+  },
+
+  "chapters": {
+    "1": "Capítulo 1 · O primeiro encontro",
+    "2": "Capítulo 2 · Castanhas e Bairro Alto",
+    "3": "Capítulo 3 · Natal, primeiro beijo e cabine de fotos"
+  },
+
+  "characters": {
+    "tiago": ["Tiago: Olá, Lara! Pronta para a nossa história?", "Tiago: Clica em qualquer sítio para andar."],
+    "lara": ["Lara: Para onde vamos a seguir?", "Lara: Procura as setas amarelas aos saltinhos!"]
+  },
+
+  "scenes": {
+    "cafeExterior": {
+      "intro": ["Uma rua de Lisboa, à porta do café.", "Tiago: Olá, Lara.", "Lara: Olá, Tiago."],
+      "interactions": {
+        "door": { "label": "Entrar", "lines": ["Tiago: Primeiro tu, Lara.", "Lara: Obrigada."] },
+        "lamp": { "label": "Olhar à volta", "lines": ["(Opcional) Descreve aqui a rua."] }
+      }
+    },
+    "cafeInterior": {
+      "intro": ["Dentro do café."],
+      "interactions": {
+        "counter": { "label": "Pedir as bebidas", "lines": ["Ao balcão, fazem o pedido.", "Lara: Um galão com leite de aveia, por favor.", "Tiago: E para mim um galão normal."] },
+        "table": { "label": "Sentar juntos", "lines": ["Encontram uma mesa e sentam-se juntos.", "(Texto provisório) Aqui fica o que conversaram.", "(Texto provisório) Acrescenta as linhas que quiseres."] }
+      },
+      "continue": "Sair do café ▶"
+    },
+    "station": {
+      "intro": ["Saem do café e vão a pé juntos até à estação do Cais do Sodré."],
+      "interactions": {
+        "entrance": { "label": "Despedir-se", "lines": ["Está na hora de se despedirem.", "Tiago: (Texto provisório) adeus.", "Lara: (Texto provisório) adeus."] }
+      },
+      "continue": "Capítulo 2 ▶"
+    },
+    "chiado": {
+      "intro": ["Passeiam pelas ruas de Lisboa, em direção à Igreja de São Nicolau.", "Algures ali perto, cheira a castanhas assadas."],
+      "interactions": {
+        "vendor": { "label": "Comprar castanhas", "lines": ["Um vendedor de rua com castanhas assadas.", "Tiago: Castanhas, por favor."] },
+        "steps": { "label": "Sentar nos degraus", "lines": ["Sentam-se nos degraus da Igreja de São Nicolau, com as castanhas quentinhas entre os dois."] },
+        "chestnuts": { "label": "Comer castanhas", "lines": ["Comem castanhas e conversam, sem dar pelo tempo passar.", "(Texto provisório) Aqui fica o que conversaram."] }
+      },
+      "continue": "Ir até ao Bairro Alto ▶"
+    },
+    "bairroBar": {
+      "intro": ["Bairro Alto. Um bar, uma mesa e tempo para passarem juntos."],
+      "interactions": {
+        "table": { "label": "Conversar", "lines": ["Passam a noite no bar.", "(Texto provisório) Aqui fica o que conversaram."] },
+        "pay": { "label": "Pagar ao balcão", "lines": ["Na hora de pagar, levantam-se do sofá e vão ao balcão.", "A Lara pede o número ao Tiago, para lhe mandar o dinheiro.", "Tiago: Uii, a pedir o número assim?"] }
+      },
+      "continue": "Capítulo 3 ▶"
+    },
+    "terreiro": {
+      "intro": ["Terreiro do Paço, na época do Natal."],
+      "interactions": {
+        "tree": { "label": "Árvore de Natal", "lines": ["A árvore de Natal, toda iluminada.", "(Texto provisório) O que disseram ou sentiram aqui."] }
+      },
+      "continue": "Ir até ao Machimbombo ▶"
+    },
+    "kissBar": {
+      "intro": ["Outro bar, o Machimbombo. Sentam-se juntos."],
+      "interactions": {
+        "table": { "label": "Conversar", "lines": ["Sentam-se juntos e falam de coisas banais.", "Até que, a certa altura, a Lara põe uma perna em cima da do Tiago."] },
+        "kiss": { "label": "Aproximar-se", "lines": ["Tiago: Apetece-me bué beijar-te.", "A Lara puxa-o para si."], "afterLines": ["Beijam-se, apaixonadamente.", "E foi assim o primeiro beijo deles."] },
+        "photobooth": { "label": "Tirar fotografias", "lines": ["Há uma cabine de fotos ali perto.", "Lara: Fotos?", "Tiago: Fotos."], "caption": "As nossas fotos. (Legenda provisória)" },
+        "hat": { "lines": ["Lara: (Texto provisório) Isto é para ti.", "Tiago: (Texto provisório) Obrigado."], "afterLines": ["O Tiago guarda o chapéu e as fotos no saco."] }
+      },
+      "continue": "O nosso aniversário ▶"
+    }
+  },
+
+  "ending": {
+    "message": "Um ano de memórias, pequenas aventuras, conversas sem fim e uma história que ainda está a ser escrita.\n\nE isto é só o começo.",
+    "sign": "Feliz 1.º aniversário, Lara ❤️"
+  }
+}

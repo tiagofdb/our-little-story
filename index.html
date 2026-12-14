@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Our Little Story</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <p id="rotate"></p>
+  <main id="game">
+    <canvas id="view"></canvas>
+
+    <section id="title" class="screen">
+      <h1 id="t-title"></h1>
+      <p id="t-sub"></p>
+      <div id="loading"><p id="load-text"></p><div id="load-bar"><i></i></div></div>
+      <button id="start" type="button" hidden></button>
+    </section>
+
+    <div id="hud" hidden>
+      <span id="chapter"></span>
+      <button id="pause-btn" type="button" aria-label="Pausa">II</button>
+    </div>
+
+    <div id="tip" hidden></div>
+    <div id="booth" hidden><canvas id="strip"></canvas><p id="booth-cap"></p></div>
+    <div id="shot" hidden><img id="shot-img" alt=""></div>
+    <div id="flash"></div>
+
+    <div id="dialogue" hidden>
+      <b id="dlg-who"></b>
+      <p id="dlg-text"></p>
+      <i>▼</i>
+    </div>
+    <div id="bubble" hidden>
+      <p><span id="bub-on"></span><span id="bub-off"></span></p>
+      <i>▼</i>
+    </div>
+    <img id="bub-tail" alt="" hidden>
+    <button id="continue" type="button" hidden></button>
+
+    <section id="pause" class="screen" hidden>
+      <h2></h2>
+      <button id="resume" type="button"></button>
+      <button id="sound" type="button"></button>
+      <label class="vol"><span id="lbl-music"></span><input id="vol-music" type="range" min="0" max="100" value="100"></label>
+      <label class="vol"><span id="lbl-ambient"></span><input id="vol-ambient" type="range" min="0" max="100" value="100"></label>
+      <button id="restart" type="button"></button>
+    </section>
+
+    <section id="ending" class="screen" hidden>
+      <img id="end-art" alt="">
+      <canvas id="end-carry" width="320" height="180"></canvas>
+      <div id="hearts"></div>
+      <div id="end-text">
+        <p id="end-msg"></p>
+        <p id="end-sign"></p>
+        <button id="again" type="button"></button>
+        <i id="end-more" hidden>▼</i>
+      </div>
+    </section>
+
+    <div id="fade"></div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+:root { --ink: #1b1b33; --paper: #f2e3b3; --accent: #e0566b; --glow: #ffe28a; --night: #2e3270; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: #0b0b18;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+
+/* the page itself never grows past the screen (a phone would zoom out to fit it, e.g. while rotating to portrait) */
+body { position: fixed; inset: 0; width: 100%; }
+
+/* #game is sized and scaled by script.js (fixed logical resolution) */
+#game {
+  position: absolute; transform-origin: 0 0; overflow: hidden; background: #000;
+  font: bold 8px/1.4 "Courier New", monospace; color: var(--paper); -webkit-font-smoothing: none;
+}
+#view, img { display: block; image-rendering: pixelated; }
+
+.screen {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px; background: var(--night); text-align: center;
+}
+h1, h2, p { margin: 0; }
+#title h1 { padding: 0 10px; font-size: 22px; line-height: 1.1; color: var(--glow); text-shadow: 1px 1px 0 var(--accent), 2px 2px 0 var(--ink); }
+#title p { margin-bottom: 6px; font-size: 9px; }
+#pause { background: rgba(11, 11, 24, .78); }
+#pause h2 { font-size: 12px; color: var(--glow); }
+
+/* UI graphics come from the PNGs set in config.js (--box, --button) */
+button {
+  font: inherit; font-size: 9px; color: #fff; background: none; cursor: pointer;
+  border: 4px solid transparent; border-image: var(--button) 4 fill / 4px; padding: 2px 12px; image-rendering: pixelated;
+}
+button:active { transform: translateY(1px); }
+button:focus-visible { outline: 1px solid var(--glow); outline-offset: 1px; }
+
+#hud { position: absolute; top: 4px; left: 6px; right: 6px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+#chapter { color: var(--paper); opacity: .85; text-shadow: 1px 1px 0 var(--ink); }
+#hud button { pointer-events: auto; padding: 0 6px; }
+
+#dialogue {
+  position: absolute; left: 6px; right: 6px; top: 22px; min-height: 44px; padding: 0 2px;
+  border: 8px solid transparent; border-image: var(--box) 8 fill / 8px; background: none;
+}
+#dlg-who { display: block; margin-bottom: 1px; color: var(--glow); }
+#dlg-who:empty { display: none; }
+#dialogue p { padding-right: 10px; }
+#dialogue i { position: absolute; right: -2px; bottom: -4px; font-style: normal; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+#continue { position: absolute; right: 8px; bottom: 8px; }
+#dialogue:not([hidden]) ~ #continue { display: none; }
+
+#ending { justify-content: flex-end; padding-bottom: 4px; background: #000; }
+#end-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+#hearts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+#hearts img { position: absolute; bottom: -12px; animation: rise 4s linear infinite; }
+@keyframes rise { to { transform: translateY(-190px); opacity: 0; } }
+#end-text { position: relative; width: 304px; padding: 0 4px; border: 8px solid transparent; border-image: var(--box) 8 fill / 8px; }
+#end-msg { white-space: pre-line; margin-bottom: 4px; }
+#end-sign { color: var(--glow); font-size: 9px; margin-bottom: 4px; }
+
+#fade { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .4s steps(5); }
+#fade.on { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  #fade { transition: none; } #dialogue i { animation: none; } #hearts { display: none; }
+}
+
+/* phones held upright: the game is tiny, so suggest landscape */
+#rotate { display: none; }
+@media (orientation: portrait) and (max-width: 700px) {
+  #rotate { display: block; position: fixed; top: 14px; left: 0; right: 0; text-align: center; pointer-events: none;
+            font: bold 13px "Courier New", monospace; color: #f2e3b3; }
+}
+
+#dialogue p { white-space: pre-line; }
+#tip { position: absolute; transform: translateX(-50%); white-space: nowrap; pointer-events: none; font-size: 8px; color: #fff;   /* plain text (no button look), dark outline so it reads on any background */
+  text-shadow: 1px 0 #1c1c20, -1px 0 #1c1c20, 0 1px #1c1c20, 0 -1px #1c1c20, 1px 1px #1c1c20, -1px -1px #1c1c20, 1px -1px #1c1c20, -1px 1px #1c1c20; }
+#booth { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 14px; background: rgba(11, 11, 24, .82); pointer-events: none; }
+#strip { display: block; image-rendering: pixelated; }
+#booth-cap { width: 130px; padding: 0 2px; border: 8px solid transparent; border-image: var(--box) 8 fill / 8px; white-space: pre-line; }
+#booth-cap:empty { display: none; }
+#flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .3s; }
+#flash.on { opacity: 1; transition: none; }
+
+.vol { display: flex; align-items: center; gap: 6px; font-size: 8px; }
+.vol input { width: 90px; accent-color: var(--accent); }
+#pause { gap: 5px; }
+#shot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(11, 11, 24, .82); pointer-events: none; }
+#shot img { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+#end-carry { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+#strip { max-height: 168px; }
+#booth-cap:not(:empty)::after { content: '▼'; display: block; text-align: right; animation: blink 1s steps(1) infinite; }
+
+/* speech bubbles: Tiago's and Lara's lines (narration keeps #dialogue). Art = Assets/UI/bubble.png (9-slice) + bubble-tail.png */
+#bubble {
+  position: absolute; left: 0; top: 0; width: max-content; max-width: 220px; min-width: 32px; padding: 0 2px;
+  border: 8px solid transparent; border-image: var(--bubble) 8 fill / 8px; color: var(--ink);
+}
+#bubble p { white-space: pre-line; padding-right: 4px; }
+#bub-off { visibility: hidden; }                 /* the untyped rest keeps the bubble's size steady while letters appear */
+#bubble i { position: absolute; right: -4px; bottom: -6px; font-style: normal; color: var(--accent); animation: blink 1s steps(1) infinite; }
+#bub-tail { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
+#bubble:not([hidden]) ~ #continue { display: none; }
+@media (prefers-reduced-motion: reduce) { #bubble i { animation: none; } }
+
+/* loading screen (title screen, before Start appears) */
+#loading { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 22px; }
+#load-text { font-size: 8px; opacity: .85; }
+#load-bar { width: 120px; height: 6px; border: 1px solid var(--paper); padding: 1px; }
+#load-bar i { display: block; width: 0; height: 100%; background: var(--glow); }
+/* ending: long messages are split into pages; ▼ = tap for the next page */
+#end-more { position: absolute; right: -2px; bottom: -4px; font-style: normal; animation: blink 1s steps(1) infinite; }
+img { -webkit-touch-callout: none; }
+/* a single very long word (e.g. a long laugh) breaks onto the next line instead of running out of its bubble or box */
+#bubble p, #dialogue p, #end-msg, #end-sign, #booth-cap { overflow-wrap: break-word; overflow-wrap: anywhere; }
