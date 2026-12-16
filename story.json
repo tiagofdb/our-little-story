@@ -3,9 +3,9 @@
 
   "ui": {"title": "A Nossa Pequena História", "subtitle": "Uma história sobre nós.", "start": "Começar", "paused": "Em pausa", "resume": "Continuar", "soundOn": "Som: ligado", "soundOff": "Som: desligado", "restart": "Recomeçar", "again": "Jogar outra vez", "rotate": "Roda o telemóvel para veres maior ↻", "music": "Música", "ambient": "Ambiente", "loading": "A carregar…"},
 
-  "chapters": {"1": "Capítulo 1 · O primeiro encontro", "2": "Capítulo 2 · Castanhas e Bairro Alto", "3": "Capítulo 3 · Natal, primeiro beijo e cabine de fotos"},
+  "chapters": {"1": "Chapter 1: O começo", "2": "Chapter 2: O inicio de algo", "3": "Chapter 3: O beijo"},
 
-  "characters": {"tiago": ["Tiago: Olá, Lara! Pronta para a nossa história?", "Tiago: Clica em qualquer sítio para andar."], "lara": ["Lara: Para onde vamos a seguir?", "Lara: Procura as setas amarelas aos saltinhos!"]},
+  "characters": {"tiago": ["Tiago: Olá, Lara! Pronta para a nossa história?", "Tiago: Clica em qualquer sítio para andar."], "lara": ["Lara: Para onde vamos a seguir?", "Lara: Procura as setas vermelhas aos saltinhos!"]},
 
   "scenes": {
     "cafeExterior": {
@@ -20,7 +20,7 @@
       "interactions": {
         "counter": {"label": "Pedir as bebidas", "lines": ["Ao balcão, fazem o pedido.", "Lara: Um galão com leite de aveia, por favor.", "Tiago: E para mim um galão normal."]},
         "table": {"label": "Sentar juntos", "lines": ["Encontram uma mesa e sentam-se juntos.", "Começam por falar um pouco sobre vocês: o que fazem, os estudos, o trabalho e os caminhos que vos trouxeram até ali.", "Tiago: Então, e como é que têm sido esses dias?", "Lara: Uma correria, como sempre!", "Tiago: Parece que temos isso em comum."]},
-        "chat2": {"label": "Continuar a conversa", "lines": ["Entre um gole de galão e outro, a conversa vai passando para assuntos mais leves.", "Falam de comida, dos pratos de que mais gostam e daqueles que nunca escolheriam.", "Depois chegam aos filmes, às séries e às pequenas diferenças entre os vossos gostos.", "Afinal, ainda havia muito para descobrir um sobre o outro."]}
+        "chat2": {"label": "Continuar a conversa", "lines": ["Entre um gole de galão e outro, a conversa vai passando para assuntos mais leves.", "Falam de comida, dos pratos de que mais gostam e daqueles que nunca escolheriam.", "Depois chegam aos filmes, às séries e às pequenas diferenças entre os seus gostos.", "Afinal, ainda havia muito para descobrir um sobre o outro."]}
       },
       "continue": "Está na hora de sair do café ▶"
     },
@@ -32,9 +32,9 @@
       "continue": "Capítulo 2 ▶"
     },
     "chiado": {
-      "intro": ["Passeiam pelas ruas de Lisboa, em direção à Igreja de São Nicolau. Pelo caminho, há um cheiro familiar no ar: castanhas assadas."],
+      "intro": ["Caminham pelas ruas de Lisboa, em direção à Igreja de São Nicolau. Pelo caminho, há um cheiro familiar no ar: castanhas assadas."],
       "interactions": {
-        "vendor": {"label": "Comprar castanhas", "lines": ["Um vendedor de rua prepara castanhas acabadas de assar.", "Tiago: Castanhas, por favor.", "Vendedor: É já! Quentinhas, acabadas de sair."]},
+        "vendor": {"label": "Comprar castanhas", "lines": ["Um vendedor de rua prepara castanhas acabadas de assar.", "Tiago: Meia dúzia de castanhas, por favor.", "Vendedor: É já! Quentinhas, acabadas de sair."]},
         "steps": {"label": "Sentar nos degraus", "lines": ["Encontram lugar nos degraus da Igreja de São Nicolau.", "Sentam-se lado a lado, com as castanhas ainda quentinhas entre os dois."]},
         "chestnuts": {"label": "Comer castanhas", "lines": ["Comem castanhas e conversam, sem dar pelo tempo passar.", "Entre uma castanha e outra, percebem que a noite ainda tem muito para oferecer.", "Tiago: E se continuássemos esta conversa noutro sítio?", "Lara: Parece-me uma boa ideia.", "Decidem seguir em direção ao Bairro Alto."]}
       },
@@ -44,7 +44,7 @@
       "intro": ["Chegam ao Raw Culture, no Bairro Alto. Um bar, uma mesa e mais tempo para passarem juntos."],
       "interactions": {
         "table": {"label": "Conversar", "lines": ["Sentam-se confortavelmente e continuam a descobrir coisas um sobre o outro.", "Falam de assuntos banais, riem-se e deixam a conversa seguir sem grandes planos.", "Às vezes, as melhores conversas são precisamente aquelas que não precisam de assunto."]},
-        "pay": {"label": "Pagar ao balcão", "lines": ["Depois de algum tempo, levantam-se do sofá e vão até ao balcão para pagar.", "Bartender: Então, são 18 euros, por favor.", "Tiago: Deixa estar, eu pago.", "Tiago paga a conta.", "Lara: Espera, dá-me o teu número para te mandar a minha parte.", "Tiago: Uii, a pedir o número assim?", "Lara: Ahah! É só para te pagar!", "Tiago: Claro, claro. Acredito!"]}
+        "pay": {"label": "Pagar ao balcão", "lines": ["Depois de algum tempo, levantam-se do sofá e vão até ao balcão para pagar.", "Bartender: Então, são 12 euros, por favor.", "Tiago: Deixa estar, eu pago.", "Tiago paga a conta.", "Lara: Espera, dá-me o teu número para te mandar a minha parte.", "Tiago: Uii, a pedir o número assim? nem um café primeiro? Ahah", "Lara: Haha! É só para te pagar!", "Tiago: Claro, claro. Acredito!"]}
       },
       "continue": "Capítulo 3 ▶"
     },
