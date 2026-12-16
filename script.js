@@ -198,6 +198,21 @@
   };
 
   /* ---------- Character ---------- */
+  const recolorJumper = (img, pal) => {            // swaps the strongly-red pixels (Lara's jumper) for another colour, keeping its three tones
+    try {
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+      const c = cv.getContext('2d'); c.drawImage(img, 0, 0);
+      const d = c.getImageData(0, 0, cv.width, cv.height), px = d.data;
+      const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+      for (let i = 0; i < px.length; i += 4) {
+        const r = px[i], g = px[i + 1], b = px[i + 2];
+        if (px[i + 3] === 0 || r < 100 || g > r * 0.38 || b > r * 0.42) continue;           // skin, hair, shoes and trousers are not that red
+        const col = r <= 150 ? pal.shadow : r >= 216 ? pal.light : r <= 200 ? mix(pal.shadow, pal.mid, (r - 150) / 50) : mix(pal.mid, pal.light, (r - 200) / 16);
+        px[i] = col[0]; px[i + 1] = col[1]; px[i + 2] = col[2];
+      }
+      c.putImageData(d, 0, 0); return cv;
+    } catch (e) { console.warn('Could not recolour the sheet:', e); return null; }
+  };
   class Character {
     constructor(def, sheet) {
       this.def = def; this.sheet = sheet; this.lineIdx = 0; this.lines = [];
@@ -382,10 +397,18 @@
       const [ts, ls, ks, arrow, frame, hat, bag, endArt, ...photos] = await Promise.all([C.tiago.src, C.lara.src, CONFIG.kiss.src, CONFIG.ui.arrow,
         P.dir + P.frame, CONFIG.carry.hat, CONFIG.carry.bag, CONFIG.ending.art, ...P.photos.map(f => P.dir + f)].map(loadImage));
       this.tiago = new Character(C.tiago, ts); this.lara = new Character(C.lara, ls);
+      this.baseSheets = { tiago: ts, lara: ls }; this.recoloured = {};
       Object.assign(this, { kissImg: ks, arrow, frameImg: frame, hatImg: hat, bagImg: bag, endImg: endArt, photos, windows: frame ? findWindows(frame) : [] });
+    },
+    sheetFor(key, chapter) {                       // the sheet of Tiago / Lara for a chapter (config 'jumper' = another jumper colour)
+      const base = this.baseSheets[key], pal = CONFIG.characters[key].jumper?.[chapter], id = key + chapter;
+      if (!base || !pal) return base;
+      if (!(id in this.recoloured)) this.recoloured[id] = recolorJumper(base, pal) || base;
+      return this.recoloured[id];
     },
     async loadScene(id) {
       const def = CONFIG.scenes[id];
+      for (const k of ['tiago', 'lara']) this[k].sheet = this.sheetFor(k, def.chapter);          // each chapter's jumper colour
       const [bg, ...imgs] = await Promise.all([loadImage(def.background), ...def.objects.map(o => loadImage(o.src))]);
       const objs = def.objects.map((o, i) => {                                      // size comes from the PNG; x = centre, y = bottom
         const img = imgs[i], n = o.frames || 1, w = img ? img.width / n : 0, h = img ? img.height : 0;

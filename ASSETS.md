@@ -6,6 +6,8 @@ Sizes below are the placeholder sizes. The engine reads each image's real size, 
 ## Characters (`Assets/Characters/`): fixed 4×4 grid
 
 `tiago.png`, `lara.png`: default 128×172 = **4 columns × 4 rows** (frame = image ÷ grid, default 32×43; any size works if the grid stays 4×4).
+
+**Lara's jumper changes with the chapter (v7.1).** `lara.png` is the **chapter 1** drawing (red jumper). The game recolours her strongly-red pixels for chapter 2 (blue) and chapter 3 (dark navy, almost black), keeping the three tones (light / mid / shadow), so you only redraw `lara.png`. The colours are in `config.js` (`jumper`). The pictures that only exist in chapter 3 (`Animations/kiss.png`, `Scenes/ending.png`, the four `Photobooth/photo-0X.png`) are drawn with the dark navy jumper by hand.
 All frames face **right**, feet touch the bottom of the frame, body centred horizontally. Walking left is mirrored automatically.
 
 | Row | Animation | Frames used (from the left) | fps |

@@ -11,7 +11,11 @@ const CONFIG = {
   sheet: { cols: 4, rows: 4 },
   characters: {
     tiago: { name: 'Tiago', src: 'Assets/Characters/tiago.png', speed: 60 },
-    lara: { name: 'Lara', src: 'Assets/Characters/lara.png', speed: 60 },
+    lara: { name: 'Lara', src: 'Assets/Characters/lara.png', speed: 60,
+      // Lara's jumper per chapter. lara.png keeps the chapter-1 (red) jumper; the game recolours its strongly-red pixels for the other chapters,
+      // keeping the three tones (light / mid / shadow). Chapter 2 = blue, chapter 3 = dark navy, almost black (Tiago, 16 Dec).
+      jumper: { '2': { light: [84, 130, 220], mid: [56, 104, 196], shadow: [36, 68, 140] },
+                '3': { light: [44, 58, 112], mid: [26, 36, 80], shadow: [14, 20, 50] } } },
   },
   animations: { idle: { row: 0, frames: 2, fps: 2 }, walk: { row: 1, frames: 4, fps: 8 }, sit: { row: 2, frames: 1, fps: 1 }, talk: { row: 3, frames: 2, fps: 5 } },
   kiss: { src: 'Assets/Animations/kiss.png', frames: 3, fps: 1, hold: 1.5, x: 160, y: 150 },   // x = centre, y = bottom
