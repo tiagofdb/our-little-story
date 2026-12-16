@@ -538,7 +538,7 @@
       await wait(600); flashEl.classList.add('on'); Sound.sfx('flash', 900); await wait(150); flashEl.classList.remove('on'); await wait(250);
       await this.assembleStrip(I.caption);
       await this.tap(6000); boothEl.hidden = true; h.active = false;
-      if (I.afterLines && I.afterLines.length) await new Promise(r => say(I.afterLines, r));   // v7.0: "the photos are ready" line, before the hat
+      if (I.afterLines && I.afterLines.length) { this.busy = false; await new Promise(r => say(I.afterLines, r)); }   // busy off: while it is on, clicks are ignored and only Enter works   // v7.0: "the photos are ready" line, before the hat
       await this.giveHat(story(this.scene.id, 'hat'), end);
     },
     async assembleStrip(caption) {                 // photo PNGs are drawn as they are (no scaling or cropping) into the frame's cut-outs
