@@ -1,7 +1,7 @@
 {
   "_help": "Textos finais da v7.0. Uma linha é um texto entre aspas. Começa uma linha com 'Tiago:' ou 'Lara:' e essa personagem fala num balão; qualquer outra linha (até 'Lisboa: ...') é narração. Usa \\n para mudar de linha. Podes acrescentar, apagar ou trocar a ordem das linhas à vontade (mantém as vírgulas entre elas): o texto longo é dividido em páginas automaticamente. Depois de editar, corre: python3 tools/check_project.py   'label' = o texto pequeno que aparece ao passar o rato. 'lines' = o que acontece quando se clica no objeto. Objetos sem 'lines' não fazem nada. Não mudes o nome das chaves.",
 
-  "ui": {"title": "A Nossa Pequena História", "subtitle": "Uma história sobre nós.", "start": "Começar", "paused": "Em pausa", "resume": "Continuar", "soundOn": "Som: ligado", "soundOff": "Som: desligado", "restart": "Recomeçar", "again": "Jogar outra vez", "rotate": "Roda o telemóvel para veres maior ↻", "music": "Música", "ambient": "Ambiente", "loading": "A carregar…"},
+  "ui": {"title": "A nossa pequena história", "subtitle": "Os primeiros dates", "start": "Começar", "paused": "Em pausa", "resume": "Continuar", "soundOn": "Som: ligado", "soundOff": "Som: desligado", "restart": "Recomeçar", "again": "Jogar outra vez", "rotate": "Roda o telemóvel para veres maior ↻", "music": "Música", "ambient": "Ambiente", "loading": "A carregar…"},
 
   "chapters": {"1": "Chapter 1: O começo", "2": "Chapter 2: O inicio de algo", "3": "Chapter 3: O beijo"},
 
