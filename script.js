@@ -316,7 +316,7 @@
     }
     return pages.concat(cur);
   });
-  const speakers = Object.values(CONFIG.characters).map(c => c.name);
+  const speakers = [...Object.values(CONFIG.characters).map(c => c.name), ...(CONFIG.npcSpeakers || [])];
   const parse = lines => (lines || []).flatMap(s => {                              // only "Tiago: text" and "Lara: text" speak; anything else is narration
     const m = /^([^\s:]+):\s*([\s\S]*)$/.exec(String(s)), who = m && speakers.includes(m[1]) ? m[1] : '';
     return paginate(who ? m[2] : String(s)).map(text => ({ who, text }));
@@ -407,7 +407,7 @@
       this.done = new Set(); this.shown = new Set(); this.seated = !!def.spawn.tiago.pose; this.seating = false; this.hover = null;
       this.tiago.place(def.spawn.tiago, def.ground); this.lara.place(def.spawn.lara, def.ground);
       this.camX = clamp(this.tiago.x - W / 2, 0, this.scene.width - W);
-      tip.hidden = true; boothEl.hidden = true; chapterEl.textContent = Story.chapters?.[def.chapter] || ''; hud.hidden = false;
+      tip.hidden = true; boothEl.hidden = true; chapterEl.textContent = Story.chapters?.[def.chapter] || ''; chapterEl.dataset.ch = def.chapter; hud.hidden = false;
       for (const h of def.hotspots) if (!story(id, h.id).lines) console.warn(`story.json: no text for "${h.id}" in scene "${id}"`);
       Sound.scene(def.audio);                      // crossfades to this scene's music + ambience (same file = keeps playing)
     },
@@ -538,6 +538,7 @@
       await wait(600); flashEl.classList.add('on'); Sound.sfx('flash', 900); await wait(150); flashEl.classList.remove('on'); await wait(250);
       await this.assembleStrip(I.caption);
       await this.tap(6000); boothEl.hidden = true; h.active = false;
+      if (I.afterLines && I.afterLines.length) await new Promise(r => say(I.afterLines, r));   // v7.0: "the photos are ready" line, before the hat
       await this.giveHat(story(this.scene.id, 'hat'), end);
     },
     async assembleStrip(caption) {                 // photo PNGs are drawn as they are (no scaling or cropping) into the frame's cut-outs

@@ -18,6 +18,7 @@ const CONFIG = {
   photobooth: { dir: 'Assets/Photobooth/', frame: 'photo-strip-frame.png', photos: ['photo-01.png', 'photo-02.png', 'photo-03.png', 'photo-04.png'] },
   carry: { hat: 'Assets/Objects/hat.png', bag: 'Assets/Objects/bag.png' },   // Lara's gift, carried by Tiago in the bag
   ending: { art: 'Assets/Scenes/ending.png', carry: { x: 148, y: 42 } },   // carry = where the bag hangs on the 320x180 art (default; a #FF00FF marker pixel in the PNG overrides it)
+  npcSpeakers: ['Vendedor', 'Bartender'],   // v7.0: "Vendedor: ..." / "Bartender: ..." lines show in the dialogue box with that name (only Tiago and Lara get speech bubbles)
   start: 'cafeExterior',
 
   /* Scene: background (width = image width), ground, spawn, seats (for 'sit'), next (Continue button target),
@@ -48,7 +49,6 @@ const CONFIG = {
       chapter: '1', background: 'Assets/Scenes/cafe-interior.png', audio: { music: 'cafe-music.mp3', ambient: 'cafe-ambient.mp3' }, ground: 150, next: 'station',
       spawn: { tiago: { x: 60 }, lara: { x: 34 } }, seats: { tiago: { x: 130 }, lara: { x: 190, dir: -1 } },
       objects: [
-        { id: 'win1', src: 'Assets/Objects/cafe-window.png', x: 57, y: 76 }, { id: 'win2', src: 'Assets/Objects/cafe-window.png', x: 257, y: 76 },
         { id: 'counter', src: 'Assets/Objects/counter.png', x: 271, y: 150, hover: 'nudge' },
         { id: 'chair1', src: 'Assets/Objects/chair.png', x: 125, y: 150 }, { id: 'chair2', src: 'Assets/Objects/chair.png', x: 195, y: 150, flip: true },
         { id: 'table', src: 'Assets/Objects/table.png', x: 160, y: 150, front: true, hover: 'nudge' },
@@ -57,7 +57,8 @@ const CONFIG = {
       people: [{ id: 'barista', src: 'Assets/People/barista.png', x: 285, y: 141, dir: -1 }],   // behind the counter
       hotspots: [
         { id: 'counter', obj: 'counter', standX: 245, type: 'talk', hold: { tiago: 'Assets/Objects/galao.png', lara: 'Assets/Objects/galao.png' } },
-        { id: 'table', obj: 'table', needs: 'counter', standX: 160, type: 'sit', unlock: true },
+        { id: 'table', obj: 'table', needs: 'counter', standX: 160, type: 'sit' },
+        { id: 'chat2', obj: 'table', needs: 'table', type: 'talk', unlock: true },   // v7.0: second conversation at the table, then the café can be left
       ],
     },
     station: {
@@ -136,10 +137,7 @@ const CONFIG = {
         { id: 'drinks', src: 'Assets/Objects/drinks.png', x: 160, y: 126, front: true },
         { id: 'photobooth', src: 'Assets/Objects/photobooth.png', x: 290, y: 150, frames: 2, hover: 'frame' },
       ],
-      people: [
-        { src: 'Assets/People/bartender.png', x: 36, dir: 1 },   // two people chatting at the back
-        { src: 'Assets/People/man-grey.png', x: 58, dir: -1 },
-      ],
+      people: [],   // v7.0: no other people in the Machimbombo (Tiago, 16 Dec): they have the empty table at the back to themselves
       hotspots: [
         { id: 'table', obj: 'table', type: 'talk' },
         { id: 'kiss', x: 116, y: 110, w: 88, h: 40, needs: 'table', type: 'kiss' },

@@ -309,13 +309,14 @@ def main():
         problem(f'story.json: cannot be read: {e}'); S = None
     if S is not None:
         speakers = {c['name'] for c in C['characters'].values()}
+        npc = set(C.get('npcSpeakers') or [])                                    # v7.0: named people shown in the dialogue box (Vendedor, Bartender)
         def lines_of(where, arr):
             if arr is None: return
             if not isinstance(arr, list): problem(f'story.json {where}: should be a list in [ ] of lines in quotes.'); return
             for i, l in enumerate(arr):
                 if not isinstance(l, str): problem(f'story.json {where}: line {i + 1} is not text in quotes.'); continue
                 m = re.match(r'^([^\s:]+):', l)
-                if m and m.group(1) not in speakers and not re.match(r'^\d', m.group(1)):
+                if m and m.group(1) not in speakers and m.group(1) not in npc and not re.match(r'^\d', m.group(1)):
                     note(f'story.json {where}: "{m.group(1)}:" is shown as narration (only {" and ".join(sorted(speakers))} speak in a bubble).')
                 if not l.strip(): warn(f'story.json {where}: line {i + 1} is empty.')
         for k in ('title', 'subtitle', 'start', 'paused', 'resume', 'soundOn', 'soundOff', 'restart', 'again', 'rotate'):

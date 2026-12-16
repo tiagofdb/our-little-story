@@ -3,7 +3,7 @@ Usage: python3 draw_location_scenes.py <out_dir>
 It never writes into Assets/ by itself: copy the PNGs you want over the old placeholders.
 Same file names and sizes as before, so no code or config change is needed.
   Scenes/cafe-exterior.png   480x180  Copenhagen Coffee Lab, Rua de S. Paulo 62 (from Tiago's Street View photo)
-  Scenes/cafe-interior.png   320x180  inside the café (Scandinavian style: white walls, light wood; layout guessed)
+  Scenes/cafe-interior.png   320x180  inside the café (v7: from Tiago's print: arches, black tile, slats, ripado counter, grey resin floor)
   Scenes/chiado-church.png   480x180  Chiado street with calcada, then the steps of Igreja de Sao Nicolau
   Scenes/bairro-alto-bar.png 320x180  RAW Culture Art Bar, Bairro Alto (from Tiago's photo: black sofa on the right)
   Objects/cafe-door.png 22x46, cafe-window.png 34x26 (green frames), counter.png 90x36 (light wood), vendor.png 40x44 (chestnut cart)
@@ -11,7 +11,7 @@ Same file names and sizes as before, so no code or config change is needed.
   Scenes/first-kiss-bar.png 320x180 (Machimbombo, from Tiago's photos), Objects/stool.png 14x12, bar-table.png 30x24
   Scenes/cais-do-sodre.png 480x180, Scenes/terreiro-do-paco.png 480x180, Objects/station-sign.png 70x16, station-entrance.png 56x60, christmas-tree.png 128x110 (2 frames)
 Needs Pillow. Deterministic (fixed random seed)."""
-import os, sys, random
+import os, sys, random, math
 from PIL import Image, ImageDraw
 
 if len(sys.argv) < 2: sys.exit('usage: python3 draw_location_scenes.py <output folder>')
@@ -65,6 +65,19 @@ FONT = {k: v.split() for k, v in {
  'Y': '101 101 010 010 010', 'Z': '111 001 010 100 111', ' ': '000 000 000 000 000', '.': '000 000 000 000 010',
  '0': '111 101 101 101 111', '2': '110 001 010 100 111', '6': '011 100 111 101 111', '8': '111 101 111 101 111',
 }.items()}
+
+
+def blob(pic, cx, cy, rx, ry, rgba):
+    """Soft alpha ellipse (for glows, reflections on glossy floors)."""
+    ov = Image.new('RGBA', pic.im.size, (0, 0, 0, 0)); ImageDraw.Draw(ov).ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=rgba)
+    pic.im.alpha_composite(ov); pic.d = ImageDraw.Draw(pic.im)
+
+def line(pic, x0, y0, x1, y1, c):
+    n = max(abs(x1 - x0), abs(y1 - y0), 1)
+    for i in range(n + 1): pic.p(x0 + (x1 - x0) * i // n, y0 + (y1 - y0) * i // n, c)
+
+def lerp_c(a, b, t):
+    a, b = hexc(a), hexc(b); return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(3)) + (255,)
 
 def noise(pic, x, y, w, h, colors, n):
     for _ in range(n): pic.p(x + R.randrange(w), y + R.randrange(h), R.choice(colors))
@@ -202,40 +215,76 @@ def cafe_exterior():
 #    Layout and details are GUESSED.  Objects on top: windows x=57/257 (y 50-76), counter x=271, table 160, chairs.
 # =====================================================================
 def cafe_interior():
-    P = Pic(320, 180, '#f1ede4')
-    P.r(0, 0, 320, 6, '#e3ddd0'); P.hline(0, 6, 320, '#d6cfbf')
-    noise(P, 0, 7, 320, 110, ['#ece7dc'], 500)
-    # recessed arches in the back wall (old building)
-    for ax in (98, 178):
-        P.arch(ax, 28, 44, 88, '#e6e0d3'); P.arch(ax + 3, 31, 38, 85, '#ddd6c7')
-    # shelf with coffee bags + cups in the left arch
-    P.r(102, 58, 36, 2, '#c9a878'); P.r(102, 82, 36, 2, '#c9a878')
-    for i, c in enumerate(('#2f2f2f', '#c9a878', '#2f2f2f', '#e9e4d9', '#2f2f2f')):
-        P.r(104 + i * 7, 50, 5, 8, c); P.p(105 + i * 7, 52, '#f1ede4')
-    for i in range(5): P.r(105 + i * 7, 78, 4, 4, '#f7f5f0'); P.p(109 + i * 7, 79, '#f7f5f0')
-    # plant in the right arch
-    P.r(194, 98, 12, 18, '#e9e4d9'); P.r(195, 98, 10, 2, '#d6cfbf')
-    for (x, y) in ((192, 88), (198, 82), (204, 86), (196, 92), (202, 92), (190, 94), (208, 94), (199, 76)):
-        P.r(x, y, 5, 6, '#4f7f55'); P.p(x + 1, y + 1, '#6fa073')
-    # wall sign above where the counter stands
-    P.r(240, 30, 64, 14, '#2c2f31'); P.text(272 - tw('COPENHAGEN') // 2, 32, 'COPENHAGEN', '#f2efe6')
-    P.text(272 - tw('COFFEE LAB') // 2, 38, 'COFFEE LAB', '#f2efe6')
-    # menu board + pastry shelf behind the counter
-    P.r(284, 70, 28, 22, '#3b3b3b'); [P.hline(287, 74 + k * 4, 16 + (k % 2) * 6, '#d9d4c8') for k in range(4)]
-    P.r(278, 62, 36, 2, '#c9a878')
-    for i in range(5): P.r(280 + i * 7, 57, 5, 5, '#d39a54'); P.p(282 + i * 7, 58, '#f0c98a')
-    # pendant lamps
-    for lx in (50, 160, 270):
-        P.vline(lx, 0, 18, '#2c2f31'); P.r(lx - 5, 18, 11, 4, '#2c2f31'); P.r(lx - 4, 22, 9, 1, '#fff3c8')
-    # wainscot + skirting
-    P.r(0, 116, 320, 12, '#e7e1d4'); P.hline(0, 116, 320, '#d6cfbf'); P.r(0, 126, 320, 2, '#c9a878')
-    # light wood floor
-    P.r(0, 128, 320, 52, '#dcc095')
-    for y in range(128, 180, 5):
-        P.hline(0, y, 320, '#c9a878')
-        off = (y // 5) % 3 * 23
-        for x in range(off, 320, 70): P.vline(x, y + 1, 4, '#c9a878')
-    noise(P, 0, 129, 320, 51, ['#e6cca4', '#d2b486'], 400)
+    """v7: Copenhagen Coffee Lab, R. de S. Paulo 62, from Tiago's print: white walls, two sandstone arches, black glossy
+    subway tile, three groups of horizontal wooden slats, ripado counter + glass display case, polished grey resin floor.
+    The print has the arches on the right and the counter on the left; here it is mirrored so the counter stays where the game
+    already has it (right, x 226-316) and they still walk in from the left."""
+    P = Pic(320, 180, '#f3f0ea')
+    noise(P, 0, 9, 320, 118, ['#ece8e0', '#f7f4ee'], 700)
+    # ceiling strip, track rail with spots, grey duct
+    P.r(0, 0, 320, 9, '#fbf9f4'); P.hline(0, 9, 320, '#e0dbd0'); P.hline(0, 10, 320, '#ece7dd')
+    P.r(0, 12, 320, 3, '#a9b2ae'); P.hline(0, 12, 320, '#c4cbc7'); P.hline(0, 14, 320, '#858e8a')
+    P.r(30, 5, 270, 2, '#202326')
+    for sx in (60, 128, 196, 262):
+        P.r(sx, 7, 5, 4, '#202326'); P.r(sx + 1, 11, 3, 2, '#fff3c8'); P.p(sx + 2, 6, '#3a3e42')
+        blob(P, sx + 2, 30, 14, 20, (255, 243, 200, 22))
+    # three groups of horizontal oak slats (right half, above the tile)
+    for gx in (172, 210, 248):
+        for k in range(7):
+            y = 26 + k * 4
+            P.r(gx, y, 30, 2, '#d9b184'); P.hline(gx, y, 30, '#ecca9c'); P.hline(gx, y + 2, 30, '#c9a070')
+    # black glossy subway tile (right half)
+    tx0, ty0, ty1 = 146, 82, 126
+    P.r(tx0, ty0, 320 - tx0, ty1 - ty0, '#15181b')
+    for row, y in enumerate(range(ty0, ty1, 4)):
+        P.hline(tx0, y, 320 - tx0, '#2e3338')
+        off = 0 if row % 2 == 0 else 5
+        for x in range(tx0 + off, 320, 10):
+            P.vline(x, y, 4, '#2e3338'); P.p(x + 1, y + 1, '#4b5258'); P.p(x + 2, y + 1, '#3b4147')
+    P.hline(tx0, ty0, 320 - tx0, '#4b5258'); P.r(tx0 - 2, ty0 - 1, 2, ty1 - ty0 + 1, '#d6cfbf')
+    # two sandstone arches on the left (the left one is cut by the edge of the screen), back room showing through
+    S, SL, SD, SJ = '#cdb084', '#dec59c', '#a98a5c', '#8f7448'
+    FL = 128
+    stone = set()
+    def arch_open(x0, w, apex, ring=7):
+        cx, spring = x0 + w / 2.0, apex + w // 2
+        P.arch(x0 - ring, apex - ring, w + 2 * ring, FL - (apex - ring), S)
+        for i in range(0, 12):                                  # radial joints between the stones of the ring
+            a_ = math.pi * i / 11.0
+            for rr in range(int(w / 2.0), int(w / 2.0) + ring):
+                P.p(int(round(cx - math.cos(a_) * rr)), int(round(spring - math.sin(a_) * rr)), SJ)
+        P.arch(x0, apex, w, FL - apex, '#e9e0cd')
+        for y in range(apex, FL, 2): P.hline(x0, y, w, lerp_c('#efe7d6', '#d6cbb3', (y - apex) / float(FL - apex)))
+    arch_open(4, 48, 34); arch_open(70, 48, 34)
+    for (px0, px1) in ((52, 70), (118, 138)):                   # piers between / after the arches, with impost capitals
+        P.r(px0, 58, px1 - px0, FL - 58, S)
+        P.r(px0 - 2, 55, px1 - px0 + 4, 4, SL); P.hline(px0 - 2, 59, px1 - px0 + 4, SD)
+        P.vline(px0, 60, FL - 60, SD); P.vline(px1 - 1, 60, FL - 60, SL)
+        for y in range(68, FL - 4, 13): P.hline(px0, y, px1 - px0, SJ)
+    P.r(0, FL - 3, 140, 3, SD)
+    for y in range(20, FL):                                     # sandstone grain, only on the stone itself
+        for x in range(0, 142):
+            if P.im.getpixel((x, y))[:3] == hexc(S)[:3] and R.random() < 0.18: P.p(x, y, R.choice([SL, SD, '#d8bd92']))
+    # behind the arches: ripado counter with green cups (left arch), a lit doorway with a lamp (right arch)
+    for k in range(0, 33, 3): P.r(14 + k, 98, 2, 30, '#b58553'); P.vline(14 + k, 98, 30, '#cd9d68')
+    P.r(13, 94, 36, 4, '#2a2d30'); P.hline(13, 94, 36, '#4a4f54')
+    for k in range(5): P.r(16 + k * 7, 89, 4, 5, '#8fc8b4'); P.p(17 + k * 7, 90, '#cdeee2')
+    P.r(92, 80, 16, FL - 80, '#d9cfb8'); P.r(94, 82, 12, FL - 82, '#fff1cf'); P.r(94, 82, 12, 2, '#fffbe8')   # doorway, warm light
+    P.vline(100, 66, 14, '#2a2d30'); P.r(96, 62, 8, 5, '#2a2d30'); P.r(97, 67, 6, 1, '#ffe9a8')
+    blob(P, 100, 90, 26, 22, (255, 236, 170, 36))
+    # polished grey resin floor with swirls and reflections
+    P.r(0, FL, 320, 2, '#2a2d30')
+    for y in range(FL + 2, 180): P.hline(0, y, 320, lerp_c('#bfc2c6', '#a3a7ac', (y - FL) / 52.0))
+    for (cx, cy, rx, ry, c) in ((70, 148, 46, 8, (228, 231, 233, 85)), (170, 160, 60, 9, (108, 114, 120, 45)), (250, 144, 40, 6, (232, 234, 236, 80)),
+                                (30, 168, 40, 7, (112, 118, 124, 45)), (120, 141, 30, 5, (236, 238, 239, 70)), (290, 168, 36, 7, (228, 231, 233, 70)),
+                                (205, 135, 24, 4, (112, 118, 124, 40)), (150, 172, 50, 5, (232, 234, 236, 60))):
+        blob(P, cx, cy, rx, ry, c)
+    for _ in range(14):                                         # thin metallic swirl streaks
+        x = R.randrange(0, 290); y = R.randrange(FL + 6, 176); w = R.randrange(10, 28)
+        P.hline(x, y, w, R.choice(['#d5d8db', '#8f949a'])); P.hline(x + 4, y + 1, max(1, w - 9), R.choice(['#d0d3d6', '#8a8f95']))
+    noise(P, 0, FL + 2, 320, 50, ['#c4c7cb', '#a2a6ab'], 140)
+    for (rx0, w0) in ((6, 44), (72, 44)):                       # warm reflection of the arches in the floor
+        blob(P, rx0 + w0 // 2, FL + 8, w0 // 2, 6, (222, 205, 170, 60))
     P.save('Scenes/cafe-interior.png')
 
 
@@ -484,47 +533,104 @@ def terreiro_do_paco():
 #    pink pedestal (bar-table.png). Photobooth object stays at x=290.
 # =====================================================================
 def first_kiss_bar():
-    P = Pic(320, 180, '#d0479a')
-    # ceiling
-    P.r(0, 0, 320, 26, '#e070b8'); P.hline(0, 26, 320, '#b03a86')
-    for x in (30, 90, 230, 290): P.r(x, 10, 4, 2, '#fff0fa')                       # small ceiling spots
-    for y in range(0, 15):                                                          # half disco ball hanging from the ceiling
+    """v7: Machimbombo, redrawn from Tiago's second photo: rounded royal-blue channelled velvet banquettes, a neon face sign
+    in a pink frame, pink mirrored ceiling, glowing pink LED under the seats, pale pink glossy floor with disco-ball sparkles,
+    round pink-pedestal tables and pink stools. No people: Tiago and Lara sit at the empty table at the back."""
+    P = Pic(320, 180, '#c8408e')
+    # ---- pink mirrored ceiling (gradient + blue reflections of the banquettes + streaks)
+    for y in range(0, 27): P.hline(0, y, 320, lerp_c('#ff9ad0', '#d9529f', y / 26.0))
+    blob(P, 50, 16, 52, 8, (58, 76, 230, 70)); blob(P, 272, 15, 56, 8, (58, 76, 230, 70)); blob(P, 160, 8, 70, 6, (255, 220, 240, 70))
+    for x in range(10, 320, 38): P.hline(x, 5 + (x // 38) % 3 * 6, 14, (255, 230, 245, 255))
+    P.hline(0, 26, 320, '#ffd0ea'); P.hline(0, 27, 320, '#a83280')
+    # ---- back wall: deep pink with a soft glow around the sign
+    for y in range(28, 64): P.hline(0, y, 320, lerp_c('#b53488', '#d24c9c', (y - 28) / 36.0))
+    blob(P, 160, 56, 74, 34, (255, 120, 200, 70))
+    # ---- disco ball + beams (behind the sign)
+    for y in range(0, 15):
         half = int((14.5 ** 2 - y * y) ** 0.5)
         for x in range(160 - half, 160 + half):
             c = '#b8a070'
             if (x // 2 + y // 2) % 2 == 0: c = '#d8c898'
             if (x + y * 3) % 7 == 0: c = '#fff6d8'
-            if x < 160 - half + 2 or y == 14 - 0: c = '#8a7650'
+            if x < 160 - half + 2 or y == 14: c = '#8a7650'
             P.p(x, y, c)
-    for (x0, y0, x1, y1) in ((140, 18, 120, 30), (180, 18, 204, 32), (160, 18, 160, 40), (150, 20, 132, 44), (170, 20, 192, 46)):
+    for (x0, y0, x1, y1) in ((140, 18, 112, 38), (180, 18, 210, 40), (150, 20, 124, 56), (170, 20, 198, 58)):
         n = max(abs(x1 - x0), abs(y1 - y0))
-        for i in range(0, n, 2): P.p(x0 + (x1 - x0) * i // n, y0 + (y1 - y0) * i // n, '#ffe2f4')   # light beams
-    # walls: magenta with mirror / brass panels
-    P.r(0, 27, 320, 45, '#c8408e')
-    for px in range(0, 320, 40):
-        P.r(px + 2, 30, 36, 36, '#d98a7a'); P.r(px + 3, 31, 34, 34, '#e9a38a')
-        for k in range(4): P.hline(px + 4, 38 + k * 7 + (px // 40) % 2, 32, '#c06a6a')
-    for sx in (22, 268): P.r(sx, 34, 10, 12, '#2a1a2a'); P.r(sx + 2, 36, 6, 8, '#3a2a3a')   # speakers
-    # barred window, pink frame, small blue bench under it (back centre)
-    P.r(132, 32, 56, 66, '#ff86c8'); P.r(136, 36, 48, 58, '#f4e6f0')
-    for x in range(140, 184, 5): P.vline(x, 36, 58, '#c8a0b8')
-    for (x, y) in ((156, 50), (157, 52), (158, 54), (160, 55), (162, 56), (158, 58), (157, 62), (159, 66), (163, 68)): P.p(x, y, '#e070b8')  # line drawing on the glass
-    # royal-blue velvet banquettes with vertical channels, along the back wall
-    for (x0, x1) in ((0, 128), (192, 320)):
-        P.r(x0, 70, x1 - x0, 58, '#3a2cc0')
-        for x in range(x0 + 3, x1, 6): P.vline(x, 72, 54, '#2a1e96'); P.vline(x + 1, 72, 54, '#5a4ad8')
-        P.hline(x0, 70, x1 - x0, '#6a5ae0')
-    P.r(136, 100, 48, 14, '#3a2cc0'); P.hline(136, 100, 48, '#6a5ae0'); P.r(136, 114, 48, 14, '#2a1e96')
-    P.r(0, 126, 320, 6, '#4a3ad0'); P.hline(0, 126, 320, '#7a6ae8')                   # seat cushions
-    P.r(0, 132, 320, 8, '#e060a8'); P.hline(0, 139, 320, '#ffd27a'); P.hline(0, 140, 320, '#ffe8b0')   # pink plinth + warm LED strip
-    # wooden floor, pink-lit
-    P.r(0, 141, 320, 39, '#c27a62')
-    for y in range(141, 180, 4):
-        P.hline(0, y, 320, '#a8604e')
-        for x in range((y // 4) % 3 * 29, 320, 64): P.vline(x, y + 1, 3, '#a8604e')
-    noise(P, 0, 142, 320, 38, ['#d08a6e', '#b46c58'], 300)
-    for _ in range(40): P.p(R.randrange(320), 142 + R.randrange(38), '#ffe9a0')       # disco-ball light dots
-    for _ in range(30): P.p(R.randrange(320), 30 + R.randrange(95), '#fff0c0')
+        for i in range(0, n, 2): P.p(x0 + (x1 - x0) * i // n, y0 + (y1 - y0) * i // n, '#ffe2f4')
+    # ---- neon sign panel: pink frame, dark mirrored glass, neon face (white core + pink halo)
+    px0, py0, pw, ph = 136, 30, 48, 66
+    blob(P, 160, 62, 38, 44, (255, 110, 200, 60))
+    P.r(px0, py0, pw, ph, '#ff7cc4'); P.r(px0 + 3, py0 + 3, pw - 6, ph - 6, '#2a1040')
+    for y in range(py0 + 3, py0 + ph - 3): P.hline(px0 + 3, y, pw - 6, lerp_c('#3a1658', '#1c0a30', (y - py0) / float(ph)))
+    for k in range(4): line(P, px0 + 6 + k * 11, py0 + 4, px0 + 1 + k * 11, py0 + ph - 5, (120, 70, 170, 255))   # glass reflections
+    face, feat = [], []
+    def poly(pts, into, close=False):
+        for i in range(len(pts) - (0 if close else 1)): into.append((pts[i], pts[(i + 1) % len(pts)]))
+    ell = [(int(round(21 + 11 * math.cos(t * math.pi / 20))), int(round(27 + 14 * math.sin(t * math.pi / 20)))) for t in range(40)]
+    poly(ell, face, True)                                                                              # head
+    poly([(10, 24), (9, 14), (14, 7), (22, 4), (30, 7), (33, 14), (32, 20)], face)                     # hair over the forehead
+    poly([(10, 26), (6, 36), (6, 48), (9, 54)], face); poly([(32, 26), (36, 36), (36, 48), (33, 54)], face)   # long hair
+    poly([(14, 25), (18, 23), (21, 25)], feat); poly([(25, 25), (29, 23), (32, 25)], feat)             # eyes
+    poly([(22, 27), (21, 32), (23, 33)], feat)                                                         # nose
+    poly([(17, 37), (21, 39), (26, 37)], feat)                                                         # lips
+    ox, oy = px0 + 2, py0 + 5
+    def pts(segs):
+        out = set()
+        for (p0, p1) in segs:
+            n = max(abs(p1[0] - p0[0]), abs(p1[1] - p0[1]), 1)
+            for i in range(n + 1): out.add((ox + p0[0] + (p1[0] - p0[0]) * i // n, oy + p0[1] + (p1[1] - p0[1]) * i // n))
+        return out
+    glow, fp = pts(face), pts(feat)
+    for (x, y) in glow:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                if (x + dx, y + dy) not in glow and (x + dx, y + dy) not in fp: P.p(x + dx, y + dy, '#ff6fc0')
+    for (x, y) in glow | fp: P.p(x, y, '#ffffff')
+    # ---- banquettes: royal-blue velvet rolls, rounded inner ends, seat cushion, side highlight
+    roll = ['#1c1f86', '#262cb0', '#3340d0', '#4654e6', '#4a58ea', '#3a46d6', '#2a30b6']
+    def banquette(x0, x1, top, inner_left):
+        for x in range(x0, x1):
+            c = roll[(x - x0) % 7]
+            P.vline(x, top, 114 - top, c)
+        P.hline(x0, top, x1 - x0, '#7a88f8')
+        cor = 6                                                  # round the inner top corner
+        for k in range(cor):
+            for j in range(cor - k):
+                xx = (x1 - 1 - k) if inner_left else (x0 + k)
+                P.p(xx, top + j, hexc('#d24c9c'))
+        side = range(x1 - 4, x1) if inner_left else range(x0, x0 + 4)
+        for x in side: P.vline(x, top + 6, 114 - top - 6, '#5a68f2')
+    banquette(0, 124, 62, True); banquette(196, 320, 62, False)
+    # centre bench (below the sign), same channels
+    for x in range(124, 196): P.vline(x, 100, 14, roll[(x - 124) % 7])
+    P.hline(124, 100, 72, '#7a88f8')
+    # seat cushion + front face
+    P.r(0, 114, 320, 4, '#5a68f0'); P.hline(0, 114, 320, '#9aa6ff')
+    P.r(0, 118, 320, 10, '#2c34c0')
+    for x in range(0, 320, 24): P.vline(x, 118, 10, '#1c2294')
+    # pink LED glow under the seats, spilling onto the floor
+    P.r(0, 128, 320, 3, '#ff9ad0'); P.hline(0, 128, 320, '#fff0f8'); P.hline(0, 129, 320, '#ffd0ea')
+    # ---- floor: pale pink glossy
+    for y in range(131, 180): P.hline(0, y, 320, lerp_c('#f6bcd8', '#d98ab4', (y - 131) / 49.0))
+    for (cx, cy, rx, ry, c) in ((80, 150, 60, 9, (255, 230, 245, 90)), (240, 160, 70, 10, (255, 230, 245, 80)), (160, 172, 80, 7, (200, 90, 160, 50)),
+                                (20, 140, 40, 5, (255, 140, 200, 70)), (300, 140, 36, 5, (255, 140, 200, 70))):
+        blob(P, cx, cy, rx, ry, c)
+    for y in range(132, 180, 18): P.hline(0, y, 320, (214, 120, 170, 255) if y > 132 else '#ff9ad0')   # long floor seams
+    # ---- empty round tables in the background (scenery) + wine glass, pink stools
+    def round_table(cx, top, glass=False):
+        P.r(cx - 1, top + 3, 3, 15, '#f0a6c6'); P.r(cx - 7, top + 17, 15, 2, '#e47ab0'); P.hline(cx - 7, top + 17, 15, '#ffc8e2')
+        P.r(cx - 13, top, 27, 3, '#f6c4c8'); P.hline(cx - 13, top, 27, '#fff0ee'); P.hline(cx - 12, top + 3, 25, '#d89aa8')
+        if glass:
+            P.r(cx + 6, top - 5, 3, 3, (232, 244, 255, 255)); P.p(cx + 7, top - 3, '#c8305a'); P.vline(cx + 7, top - 2, 2, '#e8f4ff')
+    def stool(cx, top):
+        P.r(cx - 5, top, 11, 3, '#f2a6cc'); P.hline(cx - 5, top, 11, '#ffd0e6'); P.r(cx - 4, top + 3, 9, 5, '#e47ab0'); P.vline(cx - 3, top + 3, 5, '#f6b0d4')
+        P.r(cx - 6, top + 8, 13, 1, '#b8508a')
+    round_table(36, 131, True); stool(14, 139); stool(58, 139)
+    round_table(228, 131); stool(206, 139)
+    # ---- sparkle / disco-ball bokeh everywhere
+    for _ in range(70): P.p(R.randrange(320), 30 + R.randrange(150), R.choice(['#fff0fa', '#ffd9ee', '#fffbe8', '#ffe3f4']))
+    for _ in range(14):
+        x, y = R.randrange(6, 314), 32 + R.randrange(145); blob(P, x, y, 2, 2, (255, 245, 252, 150))
     P.save('Scenes/first-kiss-bar.png')
 
 
@@ -543,13 +649,35 @@ def objects():
     W.hline(2, 12, 30, '#3f6b4a'); W.r(3, 3, 8, 2, '#c9dad3'); W.r(19, 3, 8, 2, '#c9dad3')
     W.r(3, 18, 13, 6, '#d9b07a'); W.r(19, 18, 12, 6, '#d9b07a'); W.r(0, 24, 34, 2, '#2f5038')
     W.save('Objects/cafe-window.png')
-    # counter 90x36: light wood top, white front with light-wood slats (fits the café and the bar)
-    C = Pic(90, 36)
-    C.r(0, 0, 90, 5, '#d8b98a'); C.hline(0, 0, 90, '#ead3ac'); C.hline(0, 4, 90, '#b9976a')
-    C.r(0, 5, 90, 31, '#efebe3'); C.vline(89, 5, 31, '#d6cfbf')
-    for x in range(4, 88, 6): C.r(x, 8, 3, 25, '#dcc095')
-    C.r(0, 33, 90, 3, '#b9976a')
+    # counter 96x53 (v7, Copenhagen Coffee Lab): ripado wood front, dark top, glass display case on the left, espresso machine on the right
+    C = Pic(96, 53)
+    for x in range(0, 96, 4):                                                      # ripado: vertical slats with dark gaps
+        C.r(x, 29, 3, 24, '#c9955a' if (x // 4) % 2 else '#bd8a52'); C.vline(x, 29, 24, '#dcae76'); C.vline(x + 3, 29, 24, '#5a3c22')
+    C.r(0, 26, 96, 3, '#24282b'); C.hline(0, 26, 96, '#4a4f54'); C.hline(0, 28, 96, '#101214')
+    C.r(0, 50, 96, 3, '#3a2a1c')
+    C.r(2, 1, 40, 25, '#1d1f21'); C.r(3, 2, 38, 23, '#f6ecd8')                    # display case: frame + warm inside
+    C.hline(3, 10, 38, '#cfd4d6'); C.hline(3, 18, 38, '#cfd4d6')
+    for sx, sy, cc in ((5, 6, '#d39a54'), (12, 6, '#e8b870'), (19, 6, '#fffaf0'), (26, 6, '#d39a54'), (33, 6, '#8a5a34'),
+                       (5, 14, '#e8b870'), (12, 14, '#8a5a34'), (19, 14, '#d39a54'), (26, 14, '#fffaf0'), (33, 14, '#e8b870'),
+                       (6, 21, '#d39a54'), (15, 21, '#fffaf0'), (24, 21, '#8a5a34'), (33, 21, '#d39a54')):
+        C.r(sx, sy, 6, 3 if sy != 21 else 3, cc); C.hline(sx, sy, 6, '#fff3d0')
+    C.hline(3, 2, 38, '#fff8d8')
+    for k in range(5): C.p(8 + k * 5, 3 + (k % 3), (255, 255, 255, 255)); C.p(9 + k * 5, 4 + (k % 3), (255, 255, 255, 255))   # glass glints
+    C.r(70, 10, 24, 16, '#2c3135'); C.hline(70, 10, 24, '#4a5056'); C.r(72, 13, 20, 8, '#1d2023')
+    for k in range(5): C.r(72 + k * 4, 6, 3, 4, '#8fc8b4'); C.p(73 + k * 4, 7, '#cdeee2')                              # green cups on top
+    C.r(76, 22, 3, 4, '#aab2b8'); C.r(86, 22, 3, 4, '#aab2b8'); C.r(94, 14, 2, 12, '#c9955a')
     C.save('Objects/counter.png')
+    # café chair 14x26 (v7): black Result-style chair, backrest on the left, round seat, thin legs
+    Ch = Pic(14, 26)
+    Ch.r(0, 1, 3, 17, '#1d1f21'); Ch.p(1, 0, '#1d1f21'); Ch.vline(0, 3, 12, '#3a3e42')
+    Ch.r(0, 16, 14, 3, '#1d1f21'); Ch.hline(1, 16, 13, '#3a3e42')
+    Ch.r(11, 19, 2, 7, '#2a2d30'); Ch.r(1, 19, 2, 7, '#2a2d30'); Ch.hline(3, 23, 9, '#2a2d30')
+    Ch.save('Objects/chair.png')
+    # café table 30x24 (v7): light wood top, black frame legs
+    Tb = Pic(30, 24)
+    Tb.r(0, 0, 30, 3, '#d9b183'); Tb.hline(0, 0, 30, '#ecca9c'); Tb.hline(0, 2, 30, '#a07848')
+    Tb.r(1, 3, 28, 2, '#1d1f21'); Tb.r(2, 5, 2, 19, '#1d1f21'); Tb.r(26, 5, 2, 19, '#1d1f21'); Tb.hline(4, 20, 22, '#2a2d30')
+    Tb.save('Objects/table.png')
     # chestnut cart 40x44 (Lisbon "carrinho de castanhas": cart with a smoking chimney, paper cones)
     V = Pic(40, 44)
     V.r(26, 0, 4, 16, '#3a3a3a'); V.r(25, 0, 6, 2, '#2a2a2a')                 # chimney
@@ -638,15 +766,16 @@ def objects():
         if 7 - 2 * y - 2 > 0: Ar.r(y + 1, y, 7 - 2 * y, 1, '#ff2a3a')
     Ar.r(2, 0, 2, 1, '#ff9aa4')
     Ar.save('UI/arrow.png')
-    # pink cylindrical stool 14x12 (third-date bar): seat top level with the sitting pose
+    # pink round stool 14x12 (Machimbombo, v7): cushioned cylinder with a lighter top, thin stem, round base; seat top level with the sitting pose
     K = Pic(14, 12)
-    K.r(0, 0, 14, 3, '#f2a6cc'); K.hline(0, 0, 14, '#ffd0e6'); K.r(3, 3, 8, 7, '#e47ab0'); K.vline(4, 3, 7, '#f6b0d4')
-    K.r(1, 10, 12, 2, '#e47ab0')
+    K.r(0, 0, 14, 4, '#f2a6cc'); K.hline(0, 0, 14, '#ffe0ee'); K.hline(1, 1, 12, '#ffc0dc'); K.vline(0, 1, 3, '#ffd0e6'); K.hline(0, 3, 14, '#c8508e')
+    K.r(5, 4, 4, 5, '#e47ab0'); K.vline(5, 4, 5, '#f6b0d4')
+    K.r(2, 9, 10, 3, '#e47ab0'); K.hline(2, 9, 10, '#ffc8e2'); K.hline(2, 11, 10, '#b8508a')
     K.save('Objects/stool.png')
-    # round wooden bar table on a pink pedestal 30x24 (third-date bar)
+    # round table on a pink pedestal 30x24 (Machimbombo, v7): peach-pink top with a pale rim
     B = Pic(30, 24)
-    B.r(0, 0, 30, 4, '#a8643a'); B.hline(0, 0, 30, '#c88458'); B.hline(0, 3, 30, '#7a4426')
-    B.r(13, 4, 4, 17, '#f2a6cc'); B.vline(13, 4, 17, '#ffd0e6'); B.r(7, 21, 16, 3, '#e47ab0')
+    B.r(0, 0, 30, 4, '#f6c4c8'); B.hline(0, 0, 30, '#fff0ee'); B.hline(1, 1, 28, '#fadcdc'); B.hline(1, 3, 28, '#d89aa8')
+    B.r(13, 4, 4, 17, '#f2a6cc'); B.vline(13, 4, 17, '#ffd0e6'); B.r(7, 21, 16, 3, '#e47ab0'); B.hline(7, 21, 16, '#ffc8e2')
     B.save('Objects/bar-table.png')
 
 
